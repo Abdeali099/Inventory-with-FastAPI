@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
 import database_model
@@ -12,6 +13,13 @@ from models import Product
 
 # fastapi is a class which is used to create an instance of the FastAPI application
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # create the database tables
 database_model.Base.metadata.create_all(bind=engine)
@@ -134,6 +142,7 @@ def add_product(product: Product, db: Annotated[Session, Depends(get_db)]):
 
     return {"message": "Product added successfully", "product": product}
 
+
 @app.put("/products/{product_id}")
 def update_product(
     product_id: int, updated_product: Product, db: Annotated[Session, Depends(get_db)]
@@ -142,7 +151,7 @@ def update_product(
     Update an existing product.
     """
     product = db.query(database_model.Product).filter_by(id=product_id).first()
-    
+
     print("Type of product:", type(product))
     print("Type of updated_product:", type(updated_product))
     print("Product:", product)
@@ -161,6 +170,7 @@ def update_product(
         raise HTTPException(status_code=500, detail=f"Error updating product: {e!s}")
 
     return {"message": "Product updated successfully", "product": updated_product}
+
 
 @app.delete("/products/{product_id}")
 def delete_product(product_id: int, db: Annotated[Session, Depends(get_db)]):
