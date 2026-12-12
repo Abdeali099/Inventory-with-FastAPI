@@ -1,15 +1,21 @@
 from fastapi import FastAPI
 
+import database_model
+from database import engine, session
 from models import Product
 
 # REST- Representational State Transfer
 # How to start server: uvicorn main:app --reload
 
+# fastapi is a class which is used to create an instance of the FastAPI application
 app = FastAPI()
+
+# create the database tables
+database_model.Base.metadata.create_all(bind=engine)
 
 @app.get("/")
 def greet():
-    return "Hello, welcome to the program!"
+    return "Hello, welcome to the Inventory API!"
 
 @app.get("/products")
 def get_products():
